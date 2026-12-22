@@ -1,0 +1,3 @@
+{{- $pages := dict "blog" "blog" "blogroll" "blogroll" "colophon" "colophon" "favorites" "favorites" "links" "links" "music" "music" "projects" "projects" "sitemap" "sitemap" "social" "social" -}}
+{{- $key := trim (lower .RelPermalink) "/" -}}
+{{- return (index $pages $key | default "") -}}

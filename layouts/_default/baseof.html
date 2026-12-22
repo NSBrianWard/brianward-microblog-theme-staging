@@ -1,0 +1,72 @@
+{{ $dnuiAt := strings.TrimSuffix "/" (strings.TrimSuffix ".html" (strings.TrimSuffix "index.html" .RelPermalink)) }}{{ if eq .RelPermalink "/home/" }}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ .Site.Title }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ "/" | absURL }}">
+<meta http-equiv="refresh" content="0; url={{ "/" | relURL }}">
+<script>location.replace({{ "/" | relURL }} + location.search + location.hash)</script>
+</head>
+<body><a href="{{ "/" | relURL }}">{{ .Site.Title }}</a></body>
+</html>
+{{ else if and (eq .Type "page") (eq $dnuiAt "/about") }}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ .Site.Title }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ "/colophon/" | absURL }}">
+<meta http-equiv="refresh" content="0; url={{ "/colophon/" | relURL }}">
+<script>location.replace({{ "/colophon/" | relURL }} + location.search + location.hash)</script>
+</head>
+<body><a href="{{ "/colophon/" | relURL }}">{{ .Site.Title }}</a></body>
+</html>
+{{ else if and (eq .Type "page") (eq $dnuiAt "/redirect") }}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ .Site.Title }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ "/#posts" | absURL }}">
+<meta http-equiv="refresh" content="0; url={{ "/#posts" | relURL }}">
+<script>location.replace({{ "/#posts" | relURL }} + location.search + location.hash)</script>
+</head>
+<body><a href="{{ "/#posts" | relURL }}">{{ .Site.Title }}</a></body>
+</html>
+{{ else }}<!DOCTYPE html>
+<html lang="en"{{ if eq .Kind "404" }} data-theme="dark" data-dnui-bare{{ end }}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ block "title" . }}{{ if .IsHome }}{{ .Site.Title }}{{ else if eq .Type "dnui" }}{{ .Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}{{ end }}</title>
+{{ block "description" . }}{{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}{{ end }}
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+{{ block "head" . }}{{ partial "dnui/head.html" . }}{{ end }}
+{{ partial "dnui/shared-style.html" . }}
+<style>html.dnui-later-page [data-dnui-first-page]{display:none!important}</style><script>(function(d){function f(){var m=/\/page\/([2-9]|[1-9][0-9]+)\/?$/.exec(location.pathname)||(/[?&]show=/.test(location.search)&&/[?&]page=([2-9]|[1-9][0-9]+)(?:&|$)/.exec(location.search));d.classList.toggle('dnui-later-page',!!m);if(m)d.style.setProperty('--dnui-page-number','"'+m[1]+'"');else d.style.removeProperty('--dnui-page-number')}f();document.addEventListener('dnui:viewswap',f);document.addEventListener('dnui:viewshow',f);document.addEventListener('dnui:address',f)})(document.documentElement)</script>
+<style>html.dnui-tm-opening [data-dnui-main]{visibility:hidden}</style><script>(function(d){try{if(localStorage.getItem('dnui-page-motion')==='off')return}catch(_){}if(!/\/(?:categories|category|tags?)\/(?:[^\/]+\/)?$/.test(location.pathname))return;d.classList.add('dnui-tm-opening');setTimeout(function(){d.classList.remove('dnui-tm-opening')},4000)})(document.documentElement)</script>
+{{ with .Params.dnui_style }}<style>{{ . | safeCSS }}</style>{{ end }}
+{{ if templates.Exists "partials/microblog_head.html" }}{{ partial "microblog_head.html" . }}{{ end }}
+</head>
+<body>
+{{ block "dnui-header" . }}{{ if not (in .Params.dnui_hide "header") }}{{ partial "dnui/header.html" . }}{{ end }}{{ end }}
+<div data-dnui-main="cards" data-dnui-tint="auto" data-dnui-timeline{{ if and (eq .Kind "section") (findRE "/[0-9]{4}/$" .RelPermalink) }} data-dnui-year{{ end }}>
+{{ block "main" . }}{{ end }}
+</div>
+{{ block "dnui-footer" . }}{{ if not (in .Params.dnui_hide "footer") }}{{ partial "dnui/footer.html" . }}{{ end }}{{ end }}
+{{ if templates.Exists "partials/custom_footer.html" }}{{ partial "custom_footer.html" . }}{{ end }}
+<script src="/dnui/page-states.js?v=1.0.415"></script>
+<script src="/dnui/navigate.js?v=1.0.415"></script>
+<script src="/dnui/interactions.js?v=1.0.415"></script>
+<script src="/dnui/site-search.js?v=1.0.415"></script>
+<script src="/dnui/settings.js?v=1.0.415"></script>
+<script src="/dnui/visitor.js?v=1.0.415"></script>
+{{ if .IsHome }}{{ partialCached "dnui/date-pages.html" . }}{{ end }}
+</body>
+</html>
+{{ end }}

@@ -1,0 +1,161 @@
+<template data-dnui-places>
+            <a href="/"></a>
+            <a href="/blog/#posts"></a>
+        </template>
+        <div class="profile-details">
+            {{ $dnuiPages28 := slice }}
+            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/home/") "Type" "!=" "dnui") }}{{ $dnuiPages28 = slice (partial "dnui/page-front.html" (dict "raw" .RawContent "rich" (slice "credit"))) }}{{ end }}
+            {{ range $dnuiI28, $dnuiP28 := $dnuiPages28 }}
+            <section class="profile dnui-gl stage" data-dnui-first-page="" data-dnui-gl="particles; colors: #b79be0 #f1dcd2 #7f9ad8; dark-colors: #8fb2ff #ffb070 #ff5a48; speed: 0.25; scroll: 0.6; pointer: 0.2; count: 500; size: 9" data-dnui-tint="var(--accent-500)">
+                <div class="profile-photo" style="background-image: url({{ with (index $dnuiP28 "photo") }}{{ . }}{{ end }})" data-dnui-tilt="6" data-dnui-sheen="" data-dnui-motion="range: 50% 100%; translateY: 0% 0px, 100% 60px; scale: 0% 1, 100% 0.96"></div>
+                <section class="profile-section" data-dnui-reveal="fade">
+                    <nav class="profile-nav">
+                        <a href="/favorites/">Favorites</a>
+                        <a href="/projects/">Projects</a>
+                        <a href="/blog/">Blog</a>
+                        <a href="/photos/">Photos</a>
+                        <button class="profile-search" type="button" data-dnui-site-search="" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K /" aria-label="Search"><span class="dnui-icon" data-dnui-icon="magnifying-glass" aria-hidden="true">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true" viewBox="0 0 256 256">
+                              <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+                              </svg></span>Search</button>
+                        <button class="profile-search profile-settings" type="button" data-dnui-settings-toggle="" aria-label="Settings" aria-expanded="false"><span class="dnui-icon" data-dnui-icon="gear" aria-hidden="true">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true" viewBox="0 0 256 256">
+                              <path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path>
+                              </svg></span></button>
+                    </nav>
+                    <div class="profile-block">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/home/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "before" "sections" true) }}{{ end }}
+                        </div>
+                    </div>
+                    <div class="profile-photo-sm" style="background-image: url({{ with (index $dnuiP28 "photo") }}{{ . }}{{ end }})"></div>
+                    <hr />
+                    <div class="profile-sections">
+                        {{ $dnuiPages29 := slice }}
+                        {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/home/") "Type" "!=" "dnui") }}{{ $dnuiPages29 = partial "dnui/page-sections.html" (dict "content" (partial "dnui/page-html.html" .)) }}{{ end }}
+                        {{ range $dnuiI29, $dnuiP29 := $dnuiPages29 }}
+                        <div class="profile-block">
+                            <h2>{{ with (index $dnuiP29 "title") }}{{ . }}{{ end }}</h2>
+                            <div class="profile-body">
+                              {{ with (index $dnuiP29 "body") }}{{ . | safeHTML }}{{ end }}
+                            </div>
+                        </div>
+                        {{ end }}
+                    </div>
+                    <div class="profile-block apps"></div>
+                </section>
+                <a class="profile-more" href="/blog/"><span>View blog</span><span class="dnui-icon" data-dnui-icon="arrow-down" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true" viewBox="0 0 256 256">
+                            <path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"></path>
+                        </svg></span></a>
+                <p class="profile-credit"><span>{{ with (index $dnuiP28 "credit") }}{{ . | safeHTML }}{{ end }}</span></p>
+            </section>
+            {{ end }}
+        </div>
+        <div id="posts" class="page-content">
+            <div class="section-head">
+                <h2 class="section-title">Blog</h2>
+                <div data-dnui-kinds="" role="group" aria-label="Show">
+                    <button type="button" data-dnui-kind="article" aria-pressed="false">Articles</button>
+                    <button type="button" data-dnui-kind="" aria-pressed="true">All</button>
+                    <button type="button" data-dnui-kind="post" aria-pressed="false">Posts</button>
+                </div>
+            </div>
+            <div class="wrapper">
+                <div class="home h-feed">
+                    <ul class="post-list">
+                        {{ $dnuiPages30 := where $.Site.RegularPages "Type" "post" }}
+                        {{ $dnuiAll30 := $dnuiPages30 }}
+                        {{ $dnuiPages30 = first 20 $dnuiPages30 }}
+                        {{ range $dnuiI30, $dnuiP30 := $dnuiPages30 }}
+                        <li class="h-entry" data-dnui-reveal="up"><a class="u-url" href="{{ $dnuiP30.RelPermalink }}"><span class="post-meta"><time class="dt-published" datetime="{{ ($dnuiP30.Date.Format "2006-01-02T15:04:05Z07:00") }}">{{ ($dnuiP30.Date.Format "Jan 2, 2006") }}</time></span></a>
+                            <div class="e-content" data-dnui-video-links="" data-dnui-lightbox="" data-dnui-link-cards="" data-dnui-block-files="">
+                              {{ if $dnuiP30.Title }}
+                              <h1 class="p-name">{{ $dnuiP30.Title }}</h1>
+                              {{ end }}{{ $dnuiP30.Content }}
+                              {{ $dnuiU31 := trim (string (index $dnuiP30.Params "youtube")) " " }}{{ $dnuiY31 := "" }}{{ $dnuiM31 := "" }}{{ if findRE `^https?://([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com)/` $dnuiU31 }}{{ with findRE `[?&]v=[A-Za-z0-9_-]+` $dnuiU31 1 }}{{ $dnuiY31 = replaceRE `^[?&]v=` "" (index . 0) }}{{ else }}{{ with findRE `/(embed|shorts|live)/[A-Za-z0-9_-]+` $dnuiU31 1 }}{{ $dnuiY31 = replaceRE `^/(embed|shorts|live)/` "" (index . 0) }}{{ end }}{{ end }}{{ else if findRE `^https?://youtu\.be/[A-Za-z0-9_-]+` $dnuiU31 }}{{ $dnuiY31 = replaceRE `^https?://youtu\.be/([A-Za-z0-9_-]+).*$` "$1" $dnuiU31 }}{{ else if findRE `^https?://([a-z0-9-]+\.)*vimeo\.com/` $dnuiU31 }}{{ with findRE `/[0-9]+` $dnuiU31 }}{{ $dnuiM31 = replaceRE `^/` "" (index . (sub (len .) 1)) }}{{ end }}{{ end }}
+                              {{ if $dnuiY31 }}
+                              {{ if (index $dnuiP30.Params "youtube") }}
+                              <figure class="dnui-figure">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://www.youtube-nocookie.com/embed/{{ $dnuiY31 }}?autoplay=1" data-dnui-title="Video">
+                              <img src="https://i.ytimg.com/vi/{{ $dnuiY31 }}/hqdefault.jpg" alt="" loading="lazy" />
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                              </figure>
+                              {{ end }}
+                              {{ else if $dnuiM31 }}
+                              {{ if (index $dnuiP30.Params "youtube") }}
+                              <figure class="dnui-figure">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://player.vimeo.com/video/{{ $dnuiM31 }}?autoplay=1" data-dnui-title="Video">
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                              </figure>
+                              {{ end }}
+                              {{ else }}
+                              {{ if (index $dnuiP30.Params "youtube") }}
+                              <figure class="dnui-figure">
+                              <video controls preload="metadata" src="{{ (index $dnuiP30.Params "youtube") }}"></video>
+                              </figure>
+                              {{ end }}
+                              {{ end }}
+                            </div>
+                            {{ if $dnuiP30.Params.categories }}
+                            <div class="post-categories">
+                              <b>Categories:</b>
+                              {{ range $dnuiJ32, $dnuiV32 := $dnuiP30.Params.categories }}
+                              <p><a href="/categories/{{ (urlize $dnuiV32) }}/">{{ $dnuiV32 }}</a></p>
+                              {{ end }}
+                            </div>
+                            {{ end }}</li>
+                        {{ end }}
+                    </ul>
+                    {{ if gt (len $dnuiAll30) 20 }}
+                    <nav class="dnui-pagination" aria-label="Pages">
+                        <span class="dnui-pagination-status">Page 1 of {{ div (add (len $dnuiAll30) 19) 20 }}</span>
+                        <a class="dnui-pagination-next" href="{{ "/page/2/" | relURL }}" rel="next">Older</a>
+                    </nav>
+                    {{ end }}
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>
+        
+        <script src="/dnui/effects.js?v=1.0.415"></script>
+        <script src="/dnui/scene.js?v=1.0.415"></script>
+        <script src="/dnui/lite-video.js?v=1.0.415"></script>
+        <script src="/dnui/video-links.js?v=1.0.415"></script>
+        <script src="/dnui/dnblock.js?v=1.0.415"></script>
+        <script src="/dnui/link-cards.js?v=1.0.415"></script>
+        
+        
+        <script src="/dnui/post-kinds.js?v=1.0.415"></script>
+        <script src="/dnui/galleries.js?v=1.0.415"></script>

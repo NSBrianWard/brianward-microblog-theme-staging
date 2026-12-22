@@ -1,0 +1,80 @@
+{{- $rows := slice -}}
+{{- $c := string .content -}}
+{{- $level := "" -}}
+{{- range slice "2" "3" -}}
+  {{- if and (eq $level "") (findRE (printf `<h%s[\s>]` .) $c 1) -}}{{- $level = . -}}{{- end -}}
+{{- end -}}
+{{- if $level -}}
+  {{- $head := printf `(?s)<h%s[\s>].*?</h%s>` $level $level -}}
+  {{- $marked := replaceRE (printf `(?s)(<h%s[\s>].*?</h%s>)` $level $level) "<!--dnui-section-->$1" $c -}}
+  {{- range after 1 (split $marked "<!--dnui-section-->") -}}
+    {{- $h := index (findRE $head . 1) 0 -}}
+    {{- $title := trim (htmlUnescape (plainify $h)) " \t\r\n" -}}
+    {{- $id := "" -}}
+    {{- with findRE `^<h[1-6][^>]*>` $h 1 -}}{{- with findRE `\sid="[^"]*"` (index . 0) 1 -}}{{- $id = replaceRE `^\sid="|"$` "" (index . 0) -}}{{- end -}}{{- end -}}
+    {{- if eq $id "" -}}{{- $id = anchorize $title -}}{{- end -}}
+    {{- $body := replace . $h "" -}}
+    {{- $free := $body -}}
+    {{- range findRE `<a\s[^>]*>\s*<img[^>]*>\s*</a>` $body -}}{{- $free = replace $free . "" -}}{{- end -}}
+    {{- $imageTags := findRE `<img[^>]*>` $free -}}
+    {{- $images := slice -}}
+    {{- $chosen := "" -}}
+    {{- range $imageTags -}}
+      {{- $isCover := findRE `(?i)\stitle="cover"` . 1 -}}
+      {{- with findRE `\ssrc="[^"]*"` . 1 -}}
+        {{- $src := htmlUnescape (replaceRE `^\ssrc="|"$` "" (index . 0)) -}}
+        {{- /* Only a picture Micro.blog keeps (on a micro.blog address, or the blog's own uploads/<year>/) goes through its photo service; another site's is read as it is. */ -}}
+        {{- $bare := lower (replaceRE `(?i)^https?://` "" $src) -}}
+        {{- $uploads := printf "%s/uploads/" (strings.TrimSuffix "/" (lower (replaceRE `(?i)^https?://` "" site.BaseURL))) -}}
+        {{- $kept := or (findRE `^([a-z0-9-]+\.)*micro\.blog/` $bare 1) (and (hasPrefix $bare $uploads) (findRE `^[^/]+/uploads/[0-9]{4}/` $bare 1)) -}}
+        {{- if and (findRE `(?i)^https?://` $src 1) $kept (not (findRE `(?i)\.(gif|svg)(\?|#|$)|^https?://cdn\.micro\.blog/photos/` $src 1)) -}}{{- $src = printf "https://cdn.micro.blog/photos/1200x/%s" (urlquery $src) -}}{{- end -}}
+        {{- if $isCover -}}{{- if not $chosen -}}{{- $chosen = $src -}}{{- end -}}{{- else -}}{{- $images = $images | append $src -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $videos := slice -}}
+    {{- range findRE `(?s)<iframe[^>]*>.*?</iframe>|<p>\s*(<a[^>]*>)?\s*https?://[^\s<]+\s*(</a>)?\s*</p>` $body -}}
+      {{- $url := "" -}}
+      {{- if hasPrefix . "<iframe" -}}
+        {{- with findRE `\ssrc="[^"]*"` . 1 -}}{{- $url = htmlUnescape (replaceRE `^\ssrc="|"$` "" (index . 0)) -}}{{- end -}}
+      {{- else -}}
+        {{- $url = trim (htmlUnescape (plainify .)) " \t\r\n" -}}
+      {{- end -}}
+      {{- if findRE `(?i)^https?://(([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com|vimeo\.com)/|youtu\.be/)|\.(mp4|m4v|mov|webm)(\?.*)?$` $url 1 -}}
+        {{- $videos = $videos | append $url -}}
+        {{- $body = replace $body . "" -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $imageTags -}}{{- $body = replace $body . "" -}}{{- end -}}
+    {{- $categories := slice -}}
+    {{- range findRE `(?is)<p>\s*(<(strong|b|em|i)>)?\s*(related\s+)?(categories|category|tags)\s*:.*?</p>` $body 1 -}}
+      {{- $body = replace $body . "" -}}
+      {{- $line := replaceRE `(?s)^[^:]*:` "" (htmlUnescape (plainify .)) -}}
+      {{- range split $line "," -}}
+        {{- $name := trim . " \t\r\n" -}}
+        {{- if $name -}}
+          {{- $slug := urlize $name -}}
+          {{- $url := "" -}}
+          {{- range $key, $term := site.Taxonomies.categories -}}
+            {{- if eq (urlize $key) $slug -}}{{- $url = $term.Page.RelPermalink -}}{{- $name = $term.Page.Title -}}{{- end -}}
+          {{- end -}}
+          {{- $categories = $categories | append (dict "name" $name "slug" $slug "url" $url) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $body = replaceRE `<p>\s*</p>` "" $body -}}
+    {{- $body = replaceRE `href="((?:https?://[^/"]+)?)/home/?(#[^"]*)?"` "href=\"${1}/${2}\"" $body -}}
+    {{- $cover := $chosen -}}
+    {{- if not $cover -}}{{- with $images -}}{{- $cover = index . 0 -}}{{- end -}}{{- end -}}
+    {{- if not $cover -}}
+      {{- range $videos -}}{{- if not $cover -}}
+        {{- $y := "" -}}
+        {{- if findRE `^https?://([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com)/` . 1 -}}
+          {{- with findRE `[?&]v=[A-Za-z0-9_-]+` . 1 -}}{{- $y = replaceRE `^[?&]v=` "" (index . 0) -}}{{- else -}}{{- with findRE `/(embed|shorts|live)/[A-Za-z0-9_-]+` . 1 -}}{{- $y = replaceRE `^/(embed|shorts|live)/` "" (index . 0) -}}{{- end -}}{{- end -}}
+        {{- else if findRE `^https?://youtu\.be/[A-Za-z0-9_-]+` . 1 -}}{{- $y = replaceRE `^https?://youtu\.be/([A-Za-z0-9_-]+).*$` "$1" . -}}{{- end -}}
+        {{- with $y -}}{{- $cover = printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" . -}}{{- end -}}
+      {{- end -}}{{- end -}}
+    {{- end -}}
+    {{- $rows = $rows | append (dict "title" $title "id" $id "body" (trim $body " \t\r\n") "images" $images "videos" $videos "cover" $cover "categories" $categories) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $rows -}}

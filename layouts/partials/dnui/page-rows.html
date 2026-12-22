@@ -1,0 +1,29 @@
+{{- $rows := slice -}}
+{{- $rich := .rich -}}
+{{- range first 1 (findRE `(?s)<table[^>]*>.*?</table>` (string .content)) -}}
+  {{- $names := slice -}}
+  {{- range findRE `(?s)<th[^>]*>.*?</th>` . -}}
+    {{- $names = $names | append (trim (htmlUnescape (plainify (replaceRE `(?s)^<th[^>]*>|</th>$` "" .))) " \t\r\n") -}}
+  {{- end -}}
+  {{- range findRE `(?s)<tr[^>]*>.*?</tr>` . -}}
+    {{- if not (findRE `<th[\s>]` . 1) -}}
+      {{- $row := dict -}}
+      {{- $i := 0 -}}
+      {{- range findRE `(?s)<td[^>]*>.*?</td>` . -}}
+        {{- if lt $i (len $names) -}}
+          {{- $name := index $names $i -}}
+          {{- $html := trim (replaceRE `(?s)^<td[^>]*>|</td>$` "" .) " \t\r\n" -}}
+          {{- $html = replaceRE `href="((?:https?://[^/"]+)?)/home/?(#[^"]*)?"` "href=\"${1}/${2}\"" $html -}}
+          {{- if in $rich $name -}}
+            {{- $row = merge $row (dict $name $html) -}}
+          {{- else -}}
+            {{- $row = merge $row (dict $name (trim (htmlUnescape (plainify $html)) " \t\r\n")) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $i = add $i 1 -}}
+      {{- end -}}
+      {{- $rows = $rows | append $row -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $rows -}}

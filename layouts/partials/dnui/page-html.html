@@ -1,0 +1,4 @@
+{{- $html := .Content -}}
+{{- $raw := string .RawContent -}}
+{{- with findRE `\A\s*---[ \t]*\r?\n(?s:.*?)\r?\n---[ \t]*(\r?\n|\z)` $raw 1 -}}{{- $html = $.RenderString (replace $raw (index . 0) "") -}}{{- end -}}
+{{- return $html -}}

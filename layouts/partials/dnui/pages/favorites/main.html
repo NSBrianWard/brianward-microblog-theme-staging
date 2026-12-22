@@ -1,0 +1,72 @@
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Favorites</h1>
+                    </header>
+                    <article class="post-content">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/favorites/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "before") }}{{ end }}
+                        </div>
+                        <div class="favorites">
+                            {{ $dnuiPages23 := slice }}
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/favorites/") "Type" "!=" "dnui") }}{{ $dnuiPages23 = partial "dnui/page-rows.html" (dict "content" (partial "dnui/page-html.html" .) "rich" (slice "")) }}{{ end }}
+                            {{ range $dnuiI23, $dnuiP23 := $dnuiPages23 }}
+                            {{ $dnuiU24 := trim (string (index $dnuiP23 "video")) " " }}{{ $dnuiY24 := "" }}{{ $dnuiM24 := "" }}{{ if findRE `^https?://([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com)/` $dnuiU24 }}{{ with findRE `[?&]v=[A-Za-z0-9_-]+` $dnuiU24 1 }}{{ $dnuiY24 = replaceRE `^[?&]v=` "" (index . 0) }}{{ else }}{{ with findRE `/(embed|shorts|live)/[A-Za-z0-9_-]+` $dnuiU24 1 }}{{ $dnuiY24 = replaceRE `^/(embed|shorts|live)/` "" (index . 0) }}{{ end }}{{ end }}{{ else if findRE `^https?://youtu\.be/[A-Za-z0-9_-]+` $dnuiU24 }}{{ $dnuiY24 = replaceRE `^https?://youtu\.be/([A-Za-z0-9_-]+).*$` "$1" $dnuiU24 }}{{ else if findRE `^https?://([a-z0-9-]+\.)*vimeo\.com/` $dnuiU24 }}{{ with findRE `/[0-9]+` $dnuiU24 }}{{ $dnuiM24 = replaceRE `^/` "" (index . (sub (len .) 1)) }}{{ end }}{{ end }}
+                            {{ if $dnuiY24 }}
+                            <figure class="dnui-figure" data-dnui-reveal="up">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://www.youtube-nocookie.com/embed/{{ $dnuiY24 }}?autoplay=1" data-dnui-title="Video">
+                              <img src="https://i.ytimg.com/vi/{{ $dnuiY24 }}/hqdefault.jpg" alt="" loading="lazy" />
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                            </figure>
+                            {{ else if $dnuiM24 }}
+                            <figure class="dnui-figure" data-dnui-reveal="up">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://player.vimeo.com/video/{{ $dnuiM24 }}?autoplay=1" data-dnui-title="Video">
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                            </figure>
+                            {{ else }}
+                            <figure class="dnui-figure" data-dnui-reveal="up">
+                              <video controls preload="metadata" src="{{ with (index $dnuiP23 "video") }}{{ . }}{{ end }}"></video>
+                            </figure>
+                            {{ end }}
+                            {{ end }}
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>
+        
+        <script src="/dnui/lite-video.js?v=1.0.415"></script>
+        <script src="/dnui/video-links.js?v=1.0.415"></script>

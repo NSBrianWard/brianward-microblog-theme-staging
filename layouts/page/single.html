@@ -1,0 +1,8 @@
+{{ define "title" }}{{ $s := partial "dnui/page-slug.html" . }}{{ if $s }}{{ partial (printf "dnui/pages/%s/title.html" $s) . | chomp }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}{{ end }}
+{{ define "head" }}{{ $s := partial "dnui/page-slug.html" . }}{{ if $s }}{{ partial (printf "dnui/pages/%s/head.html" $s) . }}{{ else }}{{ partial "dnui/head.html" . }}{{ end }}{{ end }}
+{{ define "main" }}{{ $s := partial "dnui/page-slug.html" . }}{{ if $s }}{{ partial (printf "dnui/pages/%s/main.html" $s) . }}{{ else }}
+<article class="dnui-page">
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+</article>
+{{ end }}{{ end }}

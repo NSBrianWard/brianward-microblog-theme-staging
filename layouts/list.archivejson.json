@@ -1,0 +1,32 @@
+{{- $items := slice -}}
+{{- range where .Site.RegularPages "Type" "post" -}}
+{{- $item := dict "id" .Permalink "url" .RelPermalink "title" .Title "content_text" (.Plain | htmlUnescape | truncate 4000) "date_published" (.Date.Format "2006-01-02T15:04:05-07:00") -}}
+{{- with .Params.categories }}{{ $item = merge $item (dict "tags" .) }}{{ end -}}
+{{- if and .Params.photos (in .Params.categories "photography") }}{{ $item = merge $item (dict "image" (index .Params.photos 0)) }}{{ end -}}
+{{- $items = $items | append $item -}}
+{{- end -}}
+{{- $categories := slice -}}
+{{- range .Site.Taxonomies.categories.Alphabetical -}}
+{{- $categories = $categories | append (dict "name" .Page.Title "url" .Page.RelPermalink "count" .Count) -}}
+{{- end -}}
+{{- $years := slice -}}
+{{- range (where .Site.RegularPages "Type" "post").GroupByDate "2006" -}}
+{{- $years = $years | append (dict "name" .Key "url" (relURL (print .Key "/")) "count" (len .Pages)) -}}
+{{- end -}}
+{{- $pages := slice -}}
+{{- range where (where (where .Site.RegularPages "Type" "page") "RelPermalink" "!=" "/home/") "RelPermalink" "not in" (slice "/about/" "/about.html" "/about" "/redirect/" "/redirect.html" "/redirect") -}}
+{{- $html := string (partial "dnui/page-html.html" .) -}}
+{{- $sections := partial "dnui/page-sections.html" (dict "content" $html) -}}
+{{- $raw := string .RawContent -}}
+{{- $named := slice -}}
+{{- range $sections }}{{ if in $raw (print "{#" .id "}") }}{{ $named = $named | append . }}{{ end }}{{ end -}}
+{{- $text := .Plain -}}
+{{- if $named }}{{ $text = replaceRE `(?s)<h[23][\s>].*$` "" $html | plainify }}{{ end -}}
+{{- $pages = $pages | append (dict "title" .Title "url" .RelPermalink "text" (trim ($text | htmlUnescape | truncate 4000 | htmlUnescape) " \t\r\n")) -}}
+{{- $at := .RelPermalink -}}
+{{- $group := .Title -}}
+{{- range $named -}}
+{{- $pages = $pages | append (dict "title" .title "url" (print $at "#" .id) "group" $group "text" (trim (.body | plainify | htmlUnescape | truncate 4000 | htmlUnescape) " \t\r\n")) -}}
+{{- end -}}
+{{- end -}}
+{{- dict "version" "https://jsonfeed.org/version/1" "title" .Site.Title "home_page_url" .Site.BaseURL "feed_url" (print .Site.BaseURL "archive/index.json") "items" $items "_dnui_archive" (relURL "archive/") "_dnui_years" $years "_dnui_categories" $categories "_dnui_pages" $pages | jsonify -}}

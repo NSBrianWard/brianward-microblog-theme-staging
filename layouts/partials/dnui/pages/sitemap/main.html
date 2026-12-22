@@ -1,0 +1,44 @@
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Site Map</h1>
+                    </header>
+                    <article class="post-content">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/sitemap/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "all") }}{{ end }}
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>

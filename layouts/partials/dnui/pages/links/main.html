@@ -1,0 +1,55 @@
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Links</h1>
+                    </header>
+                    <article class="post-content">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/links/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "before") }}{{ end }}
+                        </div>
+                        <ul>
+                            {{ $dnuiPages25 := slice }}
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/links/") "Type" "!=" "dnui") }}{{ $dnuiPages25 = partial "dnui/page-rows.html" (dict "content" (partial "dnui/page-html.html" .) "rich" (slice "html")) }}{{ end }}
+                            {{ range $dnuiI25, $dnuiP25 := $dnuiPages25 }}
+                            <li>
+                              {{ if (index $dnuiP25 "link") }}<a href="{{ with (index $dnuiP25 "link") }}{{ . }}{{ end }}">{{ with (index $dnuiP25 "title") }}{{ . }}{{ end }}</a>
+                              {{ end }}
+                              {{ if (index $dnuiP25 "html") }}<span>{{ with (index $dnuiP25 "html") }}{{ . | safeHTML }}{{ end }}</span>
+                              {{ end }}</li>
+                            {{ end }}
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>

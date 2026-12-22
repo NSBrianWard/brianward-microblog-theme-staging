@@ -1,0 +1,31 @@
+{{- if .sections -}}
+  {{- $c := string .content -}}
+{{- $level := "" -}}
+{{- range slice "2" "3" -}}
+  {{- if and (eq $level "") (findRE (printf `<h%s[\s>]` .) $c 1) -}}{{- $level = . -}}{{- end -}}
+{{- end -}}
+  {{- if ne .part "after" -}}
+    {{- if $level -}}
+      {{- $c = index (split (replaceRE (printf `(?s)(<h%s[\s>].*?</h%s>)` $level $level) "<!--dnui-section-->$1" $c) "<!--dnui-section-->") 0 -}}
+    {{- end -}}
+    {{- $c = replaceRE `href="((?:https?://[^/"]+)?)/home/?(#[^"]*)?"` "href=\"${1}/${2}\"" $c -}}
+    {{- $c | safeHTML -}}
+  {{- end -}}
+{{- else -}}
+{{- $c := string .content -}}
+{{- $table := `(?s)<table[^>]*>.*?</table>` -}}
+{{- $first := findRE $table $c 1 -}}
+{{- if and $first (ne .part "all") -}}
+  {{- $pieces := split $c (index $first 0) -}}
+  {{- if eq .part "before" -}}
+    {{- $c = index $pieces 0 -}}
+  {{- else -}}
+    {{- $c = delimit (after 1 $pieces) (index $first 0) -}}
+  {{- end -}}
+{{- else if eq .part "after" -}}
+  {{- $c = "" -}}
+{{- end -}}
+{{- $c = replaceRE `href="((?:https?://[^/"]+)?)/home/?(#[^"]*)?"` "href=\"${1}/${2}\"" $c -}}
+{{- replaceRE $table "" $c | safeHTML -}}
+
+{{- end -}}

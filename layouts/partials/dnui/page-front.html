@@ -1,0 +1,19 @@
+{{- $f := dict -}}
+{{- $rich := slice -}}{{- with .rich -}}{{- $rich = . -}}{{- end -}}
+{{- with findRE `\A\s*---[ \t]*\r?\n(?s:.*?)\r?\n---[ \t]*(\r?\n|\z)` (string .raw) 1 -}}
+  {{- range split (index . 0) "\n" -}}
+    {{- $line := trim . " \t\r" -}}
+    {{- with findRE `^[A-Za-z_][A-Za-z0-9_-]*\s*:` $line 1 -}}
+      {{- $key := lower (trim (replaceRE `:$` "" (index . 0)) " \t") -}}
+      {{- $value := trim (replaceRE `^[A-Za-z_][A-Za-z0-9_-]*\s*:` "" $line) " \t" -}}
+      {{- if findRE `^".*"$` $value 1 -}}
+        {{- $value = replace (replaceRE `(?s)^"(.*)"$` "$1" $value) "\\\"" "\"" -}}
+      {{- else if findRE `^'.*'$` $value 1 -}}
+        {{- $value = replace (replaceRE `(?s)^'(.*)'$` "$1" $value) "''" "'" -}}
+      {{- end -}}
+      {{- if in $rich $key -}}{{- $value = string (markdownify $value) -}}{{- end -}}
+      {{- $f = merge $f (dict $key $value) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $f -}}

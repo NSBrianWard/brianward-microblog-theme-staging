@@ -1,0 +1,72 @@
+{{ define "title" }}{{ site.Title }} - Replies{{ end }}
+{{ define "head" }}
+<link rel="stylesheet" href="https://use.typekit.net/ddm5ywz.css" />
+<script>(function(){var d=document.documentElement,k='dnui-theme',q=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');function kept(){try{var s=localStorage.getItem(k);return s==='light'||s==='dark'||s==='auto'?s:null}catch(e){return null}}function apply(){var s=kept()||'auto';if(s==='auto')d.setAttribute('data-theme',q&&q.matches?'dark':'light');else if(s)d.setAttribute('data-theme',s);else d.removeAttribute('data-theme')}apply();function now(){return d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}function mark(){var c=kept()||'auto';Array.prototype.forEach.call(document.querySelectorAll('[data-dnui-theme-switch]'),function(b){var v=b.getAttribute('data-dnui-theme-switch');b.setAttribute('aria-pressed',(v==='light'||v==='dark'||v==='auto'?c===v:now()==='dark')?'true':'false')})}if(q){var f=function(){if((kept()||'auto')==='auto'){apply();mark()}};q.addEventListener?q.addEventListener('change',f):q.addListener&&q.addListener(f)}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dnui-theme-switch]');if(!b)return;var v=b.getAttribute('data-dnui-theme-switch');if(v!=='light'&&v!=='dark'&&v!=='auto')v=now()==='dark'?'light':'dark';try{localStorage.setItem(k,v)}catch(x){}if(v==='auto'&&!q)d.removeAttribute('data-theme');apply();mark()});document.addEventListener('DOMContentLoaded',mark);document.addEventListener('dnui:viewshow',mark)})();</script>
+<script>(function(d){var K='dnui-visitor',v={};try{v=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(_){}
+function set(k,x){if(x)d.setAttribute('data-dnui-'+k,x);else d.removeAttribute('data-dnui-'+k)}
+function put(){var a=['255 0.17','305 0.18','350 0.18','25 0.19','55 0.16','90 0.15','150 0.15','195 0.11','260 0.015'].indexOf(v.accent)<0?null:/^([\d.]+) ([\d.]+)$/.exec(v.accent);set('accent',a?'own':'');
+['h','c'].forEach(function(k,i){if(a)d.style.setProperty('--dnui-accent-'+k,a[i+1]);else d.style.removeProperty('--dnui-accent-'+k)});
+['text','contrast','vision'].forEach(function(k){set(k,/^[a-z]+$/.test(v[k]||'')?v[k]:'')})}
+window.__dnuiVisitor={get:function(k){return v[k]||''},set:function(k,x){if(x)v[k]=x;else delete v[k];try{localStorage.setItem(K,JSON.stringify(v))}catch(_){}put();try{document.dispatchEvent(new CustomEvent('dnui:visitor',{detail:k}))}catch(_){}}};put();
+window.addEventListener('storage',function(e){if(e.key!==K)return;try{v=JSON.parse(e.newValue||'{}')||{}}catch(_){v={}}put();try{document.dispatchEvent(new CustomEvent('dnui:visitor'))}catch(_){}})})(document.documentElement)</script>
+<link rel="stylesheet" href="/dnui/site.css?v=1.0.415" />
+{{ end }}
+{{ define "main" }}
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Replies</h1>
+                    </header>
+                    <article class="post-content">
+                        <ul class="replies h-feed">
+                            {{ $dnuiPages13 := where $.Site.RegularPages "Type" "reply" }}
+                            {{ range $dnuiI13, $dnuiP13 := $dnuiPages13 }}
+                            <li class="h-entry reply"><p class="reply-meta"><a class="u-url reply-date" href="{{ $dnuiP13.RelPermalink }}"><time class="dt-published">{{ ($dnuiP13.Date.Format "Jan 2, 2006") }}</time></a>
+                              {{ if (index $dnuiP13.Params "reply_to_hostname") }}<span class="reply-to">In reply to <a class="u-in-reply-to" href="{{ (index $dnuiP13.Params "reply_to_url") }}">{{ (index $dnuiP13.Params "reply_to_hostname") }}</a></span>
+                              {{ end }}</p>
+                              <div class="e-content" data-dnui-video-links="" data-dnui-lightbox="" data-dnui-link-cards="" data-dnui-block-files="">
+                              {{ $dnuiP13.Content }}
+                              </div></li>
+                            {{ end }}
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>
+        <script src="/dnui/lite-video.js?v=1.0.415"></script>
+        <script src="/dnui/video-links.js?v=1.0.415"></script>
+        <script src="/dnui/dnblock.js?v=1.0.415"></script>
+        <script src="/dnui/link-cards.js?v=1.0.415"></script>
+        <script src="/dnui/galleries.js?v=1.0.415"></script>
+{{ end }}

@@ -1,0 +1,58 @@
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Social</h1>
+                    </header>
+                    <article class="post-content">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/social/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "before") }}{{ end }}
+                        </div>
+                        <ul class="social">
+                            {{ $dnuiPages27 := slice }}
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/social/") "Type" "!=" "dnui") }}{{ $dnuiPages27 = partial "dnui/page-rows.html" (dict "content" (partial "dnui/page-html.html" .) "rich" (slice "")) }}{{ end }}
+                            {{ $dnuiK27 := slice }}{{ range $dnuiPages27 }}{{ if not (in $dnuiK27 (index . "section")) }}{{ $dnuiK27 = $dnuiK27 | append (index . "section") }}{{ end }}{{ end }}
+                            {{ range $dnuiK27 }}
+                            <h3 class="dnui-data-group">{{ with . }}{{ . }}{{ else }}Other{{ end }}</h3>
+                            {{ range $dnuiI27, $dnuiP27 := where $dnuiPages27 "section" . }}
+                            <li><a href="{{ with (index $dnuiP27 "link") }}{{ . }}{{ end }}">{{ with (index $dnuiP27 "name") }}{{ . }}{{ end }}</a></li>
+                            {{ end }}
+                            {{ end }}
+                        </ul>
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/social/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "after") }}{{ end }}
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>

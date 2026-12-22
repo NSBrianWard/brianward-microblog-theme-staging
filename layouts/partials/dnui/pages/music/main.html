@@ -1,0 +1,95 @@
+<div class="page-content">
+            <div class="wrapper">
+                <div class="post">
+                    <header class="post-header page-hero">
+                        <h1 class="post-title">Music</h1>
+                    </header>
+                    <article class="post-content">
+                        <div class="dnui-markdown">
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/music/") "Type" "!=" "dnui") }}{{ partial "dnui/page-words.html" (dict "content" (partial "dnui/page-html.html" .) "part" "before") }}{{ end }}
+                        </div>
+                        <ul>
+                            {{ $dnuiPages20 := slice }}
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/music/") "Type" "!=" "dnui") }}{{ $dnuiPages20 = partial "dnui/page-rows.html" (dict "content" (partial "dnui/page-html.html" .) "rich" (slice "")) }}{{ end }}
+                            {{ range $dnuiI20, $dnuiP20 := $dnuiPages20 }}
+                            <li><a href="#{{ with (index $dnuiP20 "id") }}{{ . }}{{ end }}">{{ with (index $dnuiP20 "title") }}{{ . }}{{ end }}</a></li>
+                            {{ end }}
+                        </ul>
+                        <div class="music">
+                            {{ $dnuiPages21 := slice }}
+                            {{ range first 1 (where (where $.Site.RegularPages "RelPermalink" "/music/") "Type" "!=" "dnui") }}{{ $dnuiPages21 = partial "dnui/page-rows.html" (dict "content" (partial "dnui/page-html.html" .) "rich" (slice "")) }}{{ end }}
+                            {{ range $dnuiI21, $dnuiP21 := $dnuiPages21 }}
+                            <section id="{{ with (index $dnuiP21 "id") }}{{ . }}{{ end }}" class="piece" data-dnui-reveal="up">
+                              <h3>{{ with (index $dnuiP21 "title") }}{{ . }}{{ end }}</h3>
+                              <hr />
+                              {{ if (index $dnuiP21 "note") }}
+                              <p>{{ with (index $dnuiP21 "note") }}{{ . }}{{ end }}</p>
+                              {{ end }}
+                              {{ if (index $dnuiP21 "player") }}
+                              <iframe src="{{ with (index $dnuiP21 "player") }}{{ . }}{{ end }}" height="{{ with (index $dnuiP21 "height") }}{{ . }}{{ end }}" width="100%" loading="lazy" allow="autoplay; encrypted-media" title="{{ with (index $dnuiP21 "title") }}{{ . }}{{ end }}"></iframe>
+                              {{ end }}
+                              {{ $dnuiU22 := trim (string (index $dnuiP21 "youtube")) " " }}{{ $dnuiY22 := "" }}{{ $dnuiM22 := "" }}{{ if findRE `^https?://([a-z0-9-]+\.)*(youtube\.com|youtube-nocookie\.com)/` $dnuiU22 }}{{ with findRE `[?&]v=[A-Za-z0-9_-]+` $dnuiU22 1 }}{{ $dnuiY22 = replaceRE `^[?&]v=` "" (index . 0) }}{{ else }}{{ with findRE `/(embed|shorts|live)/[A-Za-z0-9_-]+` $dnuiU22 1 }}{{ $dnuiY22 = replaceRE `^/(embed|shorts|live)/` "" (index . 0) }}{{ end }}{{ end }}{{ else if findRE `^https?://youtu\.be/[A-Za-z0-9_-]+` $dnuiU22 }}{{ $dnuiY22 = replaceRE `^https?://youtu\.be/([A-Za-z0-9_-]+).*$` "$1" $dnuiU22 }}{{ else if findRE `^https?://([a-z0-9-]+\.)*vimeo\.com/` $dnuiU22 }}{{ with findRE `/[0-9]+` $dnuiU22 }}{{ $dnuiM22 = replaceRE `^/` "" (index . (sub (len .) 1)) }}{{ end }}{{ end }}
+                              {{ if $dnuiY22 }}
+                              {{ if (index $dnuiP21 "youtube") }}
+                              <figure class="dnui-figure">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://www.youtube-nocookie.com/embed/{{ $dnuiY22 }}?autoplay=1" data-dnui-title="Video">
+                              <img src="https://i.ytimg.com/vi/{{ $dnuiY22 }}/hqdefault.jpg" alt="" loading="lazy" />
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                              </figure>
+                              {{ end }}
+                              {{ else if $dnuiM22 }}
+                              {{ if (index $dnuiP21 "youtube") }}
+                              <figure class="dnui-figure">
+                              <div class="dnui-video dnui-lite" data-dnui-embed="https://player.vimeo.com/video/{{ $dnuiM22 }}?autoplay=1" data-dnui-title="Video">
+                              <button type="button" class="dnui-lite-play" aria-label="Play video: Video"></button>
+                              </div>
+                              </figure>
+                              {{ end }}
+                              {{ else }}
+                              {{ if (index $dnuiP21 "youtube") }}
+                              <figure class="dnui-figure">
+                              <video controls preload="metadata" src="{{ with (index $dnuiP21 "youtube") }}{{ . }}{{ end }}"></video>
+                              </figure>
+                              {{ end }}
+                              {{ end }}
+                            </section>
+                            {{ end }}
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+        
+        <script>(function () {
+  if (window.__dnuiStudio) return;
+  window.__dnuiStudio = true;
+  function waiting() {
+    return Array.prototype.filter.call(document.querySelectorAll('video'), function (video) {
+      var src = video.getAttribute('src') || '';
+      return src.indexOf('.m3u8') >= 0 && !video.__dnuiHls && !video.canPlayType('application/vnd.apple.mpegurl');
+    });
+  }
+  function play(videos) {
+    videos.forEach(function (video) {
+      video.__dnuiHls = true;
+      if (window.Hls && Hls.isSupported()) { var hls = new Hls(); hls.loadSource(video.getAttribute('src')); hls.attachMedia(video); }
+    });
+  }
+  var loading = null;
+  function check() {
+    var videos = waiting();
+    if (!videos.length) return;
+    if (window.Hls) { play(videos); return; }
+    if (loading) return;
+    loading = document.createElement('script');
+    loading.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    loading.onload = function () { play(waiting()); };
+    document.head.appendChild(loading);
+  }
+  check();
+  document.addEventListener('dnui:viewshow', check);
+})();</script>
+        
+        <script src="/dnui/lite-video.js?v=1.0.415"></script>
+        <script src="/dnui/video-links.js?v=1.0.415"></script>
