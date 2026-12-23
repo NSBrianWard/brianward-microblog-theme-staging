@@ -9,7 +9,7 @@ function put(){var a=['255 0.17','305 0.18','350 0.18','25 0.19','55 0.16','90 0
 ['text','contrast','vision'].forEach(function(k){set(k,/^[a-z]+$/.test(v[k]||'')?v[k]:'')})}
 window.__dnuiVisitor={get:function(k){return v[k]||''},set:function(k,x){if(x)v[k]=x;else delete v[k];try{localStorage.setItem(K,JSON.stringify(v))}catch(_){}put();try{document.dispatchEvent(new CustomEvent('dnui:visitor',{detail:k}))}catch(_){}}};put();
 window.addEventListener('storage',function(e){if(e.key!==K)return;try{v=JSON.parse(e.newValue||'{}')||{}}catch(_){v={}}put();try{document.dispatchEvent(new CustomEvent('dnui:visitor'))}catch(_){}})})(document.documentElement)</script>
-<link rel="stylesheet" href="/dnui/site.css?v=1.0.418" />
+<link rel="stylesheet" href="/dnui/site.css?v=1.0.419" />
 {{ end }}
 {{ define "main" }}
 <div class="page-content">

@@ -93,7 +93,7 @@
     if (resize) resize.observe(box); else window.addEventListener('resize', fit);
     fit();
 
-    var objects = {}, engines = [];
+    var objects = {}, engines = [], waits = [];
     function fire(sender, event, depth) {
       if (depth >= 8) return;
       (block.connections || []).forEach(function (c) {
@@ -134,7 +134,7 @@
         // At once when it's ready, so it's still in the click (sound needs one).
         act: function (action, sent) { if (impl) run(action, sent); else queue.push([action, sent]); },
         dispose: function () { gone = true; if (impl && impl.dispose) try { impl.dispose(); } catch (e) {} } };
-      engineModule(pkg, id).then(function (m) {
+      waits.push(engineModule(pkg, id).then(function (m) {
         if (gone) return;
         var folder = 'engines/' + id + '/';
         function path(p) { return pkg.files[p] ? p : folder + p; }
@@ -147,7 +147,7 @@
       }).catch(function (error) {
         el.textContent = String(error && error.message || error);
         el.classList.add('dnui-block-error');
-      });
+      }));
       engines.push(self);
       return self;
     }
@@ -203,7 +203,7 @@
       stage.appendChild(object.el);
     });
     box.setAttribute('data-dnui-block-ready', '');
-    var handle = { box: box, stage: stage, objects: objects, dispose: function () {
+    var handle = { box: box, stage: stage, objects: objects, ready: Promise.all(waits), dispose: function () {
       engines.forEach(function (e) { e.dispose(); });
       if (resize) resize.disconnect(); else window.removeEventListener('resize', fit);
     } };
@@ -222,7 +222,22 @@
   function open(box) {
     var url = new URL(box.__dnuiLink.getAttribute('href'), document.baseURI);
     url.hash = '';
-    fetchBlock(url.href).then(function (pkg) { if (box.isConnected) show(box, pkg); }).catch(function (error) {
+    box.classList.add('dnui-block-loading');
+    box.setAttribute('aria-busy', 'true');
+    function arrived() {
+      box.classList.remove('dnui-block-waiting', 'dnui-block-loading');
+      box.removeAttribute('aria-busy');
+    }
+    fetchBlock(url.href).then(function (pkg) {
+      if (!box.isConnected) return;
+      // It's shown once its engines are in place; a slow one isn't waited for long.
+      return Promise.race([show(box, pkg).ready, new Promise(function (done) { setTimeout(done, 4000); })]).then(function () {
+        arrived();
+        box.classList.add('dnui-block-arriving');
+        setTimeout(function () { box.classList.remove('dnui-block-arriving'); }, 400);
+      });
+    }).catch(function (error) {
+      arrived();
       var message = String(error && error.message || error);
       box.style.aspectRatio = ''; box.style.maxWidth = '';
       box.classList.add('dnui-block-failed');
@@ -242,13 +257,14 @@
       if (p.textContent.trim() !== a.textContent.trim() || p.querySelectorAll('a').length !== 1) return;
       a.__dnuiBlock = true;
       var box = document.createElement('div'), size = /#(\d+)x(\d+)$/.exec(a.getAttribute('href'));
-      box.className = 'dnui-block';
+      box.className = 'dnui-block dnui-block-waiting';
       if (size) { box.style.maxWidth = size[1] + 'px'; box.style.aspectRatio = size[1] + ' / ' + size[2]; }
       box.__dnuiLink = a;
       p.parentNode.insertBefore(box, p);
       box.appendChild(p);
       if (watcher) watcher.observe(box); else open(box);
     });
+    document.documentElement.setAttribute('data-dnui-blocks', '');
     // Blocks no longer on the page (swapped out) stop.
     shown = shown.filter(function (s) { if (s.box.isConnected) return true; s.dispose(); return false; });
   }
