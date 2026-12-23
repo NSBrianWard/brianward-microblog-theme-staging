@@ -172,8 +172,14 @@
         if (kind === 'slider') { el.min = number(o, 'min', 0); el.max = number(o, 'max', 100); }
         el.step = number(o, 'step', 1) || 'any';
         el.setAttribute('aria-label', o.name || kind);
-        self = valued(o, el, function () { return parseFloat(el.value) || 0; }, function (v) { el.value = kind === 'slider' ? v : format(o, v); });
-        el.addEventListener('input', function () { fire(self, 'change', 0); });
+        // How far a slider's filled with the accent (its track is drawn by the stylesheet).
+        var paint = function () {
+          if (kind !== 'slider') return;
+          var lo = +el.min, hi = +el.max;
+          el.style.setProperty('--dnui-fill', (hi > lo ? (el.value - lo) / (hi - lo) * 100 : 0).toFixed(2) + '%');
+        };
+        self = valued(o, el, function () { return parseFloat(el.value) || 0; }, function (v) { el.value = kind === 'slider' ? v : format(o, v); paint(); });
+        el.addEventListener('input', function () { paint(); fire(self, 'change', 0); });
         return self;
       }
       if (kind === 'button') {

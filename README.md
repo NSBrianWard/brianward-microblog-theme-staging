@@ -1,11 +1,11 @@
-# DukeNukemUI Redesign for Micro.blog (Staging)
+# brianward-theme-staging (DukeNukemUI Redesign for Micro.blog)
 
 The Staging blog's copy, for trying changes before they reach the live theme
-(NSBrianWard/brianward-microblog-theme). Install it on Staging only.
-`static/blocks/imf-test.dnblock` is a test block file: a link to
-`/blocks/imf-test.dnblock` on a line of its own in a post becomes the block.
+(brianward-theme-live, from NSBrianWard/brianward-microblog-theme). Install it
+on Staging only. Block files (`.dnblock`) aren't served from a theme's static
+folder; host them elsewhere with CORS (`Access-Control-Allow-Origin`).
 
-Exported from DukeNukemUI (File ▸ Export ▸ Micro.blog Theme…), version 1.0.415.
+Exported from DukeNukemUI (File ▸ Export ▸ Micro.blog Theme…), version 1.0.416.
 Export again to update it: DukeNukemUI raises the version in `plugin.json`
 whenever something changed, which is how Micro.blog knows to update it.
 
