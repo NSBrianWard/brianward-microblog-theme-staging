@@ -29,7 +29,7 @@
                             <section id="{{ with (index $dnuiP15 "id") }}{{ . }}{{ end }}" class="project">
                               <h3 data-dnui-reveal="fade"><a href="#{{ with (index $dnuiP15 "id") }}{{ . }}{{ end }}">{{ with (index $dnuiP15 "title") }}{{ . }}{{ end }}</a></h3>
                               <hr data-dnui-reveal="fade" />
-                              <div class="project-body" data-dnui-reveal="fade">
+                              <div class="project-body" data-dnui-reveal="fade" data-dnui-block-files="">
                               {{ with (index $dnuiP15 "body") }}{{ . | safeHTML }}{{ end }}
                               </div>
                               {{ if (index $dnuiP15 "images") }}
@@ -116,7 +116,8 @@
   document.addEventListener('dnui:viewshow', check);
 })();</script>
         
-        <script src="/dnui/effects.js?v=1.0.417"></script>
-        <script src="/dnui/lite-video.js?v=1.0.417"></script>
-        <script src="/dnui/video-links.js?v=1.0.417"></script>
-        <script src="/dnui/galleries.js?v=1.0.417"></script>
+        <script src="/dnui/effects.js?v=1.0.418"></script>
+        <script src="/dnui/lite-video.js?v=1.0.418"></script>
+        <script src="/dnui/video-links.js?v=1.0.418"></script>
+        <script src="/dnui/dnblock.js?v=1.0.418"></script>
+        <script src="/dnui/galleries.js?v=1.0.418"></script>
