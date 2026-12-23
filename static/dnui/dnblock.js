@@ -162,7 +162,7 @@
         el.textContent = (o.props && o.props.text) || '';
         self = valued(o, el, function () { return shownValue === null ? 0 : shownValue; }, function (v) {
           if (shownValue === null && !(o.props && o.props.value)) { shownValue = 0; return; }
-          shownValue = v; el.textContent = format(o, v);
+          shownValue = v; el.textContent = ((o.props && o.props.before) || '') + format(o, v) + ((o.props && o.props.after) || '');
         });
         return self;
       }
@@ -203,11 +203,21 @@
       stage.appendChild(object.el);
     });
     box.setAttribute('data-dnui-block-ready', '');
-    shown.push({ box: box, dispose: function () {
+    var handle = { box: box, stage: stage, objects: objects, dispose: function () {
       engines.forEach(function (e) { e.dispose(); });
       if (resize) resize.disconnect(); else window.removeEventListener('resize', fit);
-    } });
+    } };
+    shown.push(handle);
+    return handle;
   }
+  // DukeNukemUI's Block Builder draws its canvas with this: a block shown
+  // from its contents exactly as a page shows it. `cache` keeps the files'
+  // addresses and engines between showings of the same files.
+  window.dnuiBlockFiles = {
+    show: function (box, block, files, cache) {
+      return show(box, { block: block, files: files, urls: cache.urls, modules: cache.modules });
+    }
+  };
 
   function open(box) {
     var url = new URL(box.__dnuiLink.getAttribute('href'), document.baseURI);
