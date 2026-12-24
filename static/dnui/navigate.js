@@ -1024,31 +1024,20 @@
   // (`target(shift)`: where the window is to be, in the page as laid out.)
   var lift = null;
   function liftTo(target) {
-    var els = [], at = null;
+    var els = [];
     // (What's in a wrapper with no box of its own, `display: contents`,
-    // moved itself: the wrapper can't be. What's pinned absolutely, moved
-    // by a translation, its own place left as it is. What sticks to the
-    // top, put where it would be stuck with the window where it's going:
-    // left to stick, it goes with the end of a shorter page.)
-    function gather(list) {
+    // moved itself: the wrapper can't be. What's pinned, absolutely or
+    // stuck, moved by a translation, its own place left as it is.)
+    (function gather(list) {
       each(list, function (c) {
-        if (c === at) return;
         var cs = getComputedStyle(c);
         if (cs.display === 'contents') { gather(c.children); return; }
         if (cs.display === 'none' || cs.position === 'fixed') return;
-        var sticks = cs.position === 'sticky' ? parseFloat(cs.top) : NaN, stuck = !isNaN(sticks);
         els.push({ el: c, pos: c.style.position, top: c.style.top, translate: c.style.translate,
-                   rel: cs.position === 'static' || stuck, stuck: stuck, sticks: sticks, put: 0,
-                   base: cs.position === 'relative' ? parseFloat(cs.top) || 0 : 0,
-                   by: !stuck && /^(absolute|sticky)$/.test(cs.position) ? 'translate' : 'top' });
+                   rel: cs.position === 'static', by: /^(absolute|sticky)$/.test(cs.position) ? 'translate' : 'top' });
       });
-    }
-    // All that goes with the page: what's in it, and what's beside it (the
-    // header, the footer, the glow behind its top). A footer left where it
-    // was showed over the page, part way up the window, until the end.
-    gather(main.children);
-    for (at = main; at.parentElement && at !== document.body; at = at.parentElement) gather(at.parentElement.children);
-    els.forEach(function (x) { if (x.rel) x.el.style.position = 'relative'; if (x.stuck) x.el.style.top = '0px'; });
+    })(main.children);
+    els.forEach(function (x) { if (x.rel) x.el.style.position = 'relative'; });
     lift = { s: window.scrollY, els: els, target: target, shift: 0, t: 0, owner: moment };
     relift();
   }
@@ -1064,14 +1053,8 @@
     var shift = Math.round(l.s - l.t);
     if (shift !== l.shift) {
       l.shift = shift;
-      l.els.forEach(function (x) { if (x.by === 'translate') x.el.style.translate = '0 ' + shift + 'px'; else if (!x.stuck) x.el.style.top = x.base + shift + 'px'; });
+      l.els.forEach(function (x) { if (x.by === 'translate') x.el.style.translate = '0 ' + shift + 'px'; else x.el.style.top = shift + 'px'; });
     }
-    l.els.forEach(function (x) {
-      if (!x.stuck) return;
-      var own = x.el.getBoundingClientRect().top + window.scrollY - x.put;
-      var put = Math.round(l.s + Math.max(own - l.t, x.sticks) - own);
-      if (put !== x.put) { x.put = put; x.el.style.top = put + 'px'; }
-    });
     requestAnimationFrame(function () { if (lift === l) relift(); });
   }
   // (`go`: and scrolled there; a swap after this one, starting, leaves the
